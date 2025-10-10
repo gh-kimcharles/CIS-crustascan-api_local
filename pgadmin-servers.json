@@ -1,0 +1,15 @@
+{
+  "Servers": {
+    "1": {
+      "Name": "CIS-Database",
+      "Group": "Servers",
+      "Host": "postgres",
+      "Port": 5432,
+      "MaintenanceDB": "cis_database",
+      "Username": "cis_user",
+      "Password": "cis_password",
+      "SSLMode": "prefer",
+      "PassfilePath": "/pgpass"
+    }
+  }
+}

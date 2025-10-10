@@ -1,0 +1,60 @@
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: cis_postgres
+    environment:
+      POSTGRES_DB: cis_database
+      POSTGRES_USER: cis_user
+      POSTGRES_PASSWORD: cis_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cis_user -d cis_database"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Flask API (ML + Database)
+  flask-api:
+    build: .
+    container_name: cis_flask_api
+    ports:
+      - "5000:5000"
+    environment:
+      - DATABASE_URL=postgresql://cis_user:cis_password@postgres:5432/cis_database
+      - SECRET_KEY=your-super-secret-key-change-this-in-production-12345
+      - UPLOAD_FOLDER=/app/uploads
+    volumes:
+      - ./models:/app/models
+      - ./uploads:/app/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # pgAdmin
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: cis_pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@cis.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+      PGADMIN_CONFIG_SERVER_MODE: "False"
+      PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED: "False"
+    ports:
+      - "5050:80"
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+      - ./pgadmin-servers.json:/pgadmin4/servers.json
+    depends_on:
+      - postgres
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  pgadmin_data:
