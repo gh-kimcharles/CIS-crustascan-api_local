@@ -253,12 +253,7 @@ SCALER_URL=YOUR_S3_SCALER_URL
 
 ## Authors
 
-Developed as a thesis project at **Holy Angel University — School of Computing**
-
-- Kobe Lester D. Cruz
-- Kim Charles M. De Guzman
-- Alfred Anthony J. Lapuz
-- Djohn Paul A. Turla
+Local version of the CrustaScan (Mobile App) by Kim Charles M. De Guzman, migrated from Firebase to PostgreSQL and containerized with Docker for self-hosted use.
 
 ---
 
